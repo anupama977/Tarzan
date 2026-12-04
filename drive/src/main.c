@@ -24,6 +24,8 @@
 #include <Tarzan/lib/drive.h>
 #include <Tarzan/lib/sbus.h>
 #include "dth11.h"
+#include "power_guard.h"
+
 
 LOG_MODULE_REGISTER(Tarzan, CONFIG_TARZAN_LOG_LEVEL);
 
@@ -250,6 +252,7 @@ void angles_cb(const struct device *dev, struct joint angles) {
   }
   k_work_submit_to_queue(&work_q, &arm.arm_tx_work_item);
 };
+*/
 
 /* gps work handler */
 void gps_work_handler(struct k_work *gps_work_item) {
@@ -384,6 +387,24 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
   if (buffer_len < wheels_per_side * 2) {
     return 1;
   }
+
+  /*
+   * Safety override:
+   * 1500 us is the neutral pulse used by the existing initialization.
+   * Only the two drive motor outputs are neutralized here.
+   */
+  if (power_guard_is_tripped()) {
+    int left_err = pwm_motor_write(&(pwm_motor[0]), 1500000);
+    int right_err = pwm_motor_write(&(pwm_motor[1]), 1500000);
+
+    if (left_err || right_err) {
+      LOG_ERR("POWER GUARD: Unable to write neutral drive PWM");
+      return 1;
+    }
+
+    return 0;
+  }
+
   if (pwm_motor_write(
           &(pwm_motor[0]),
           LINEAR_INTERPOLATION(*velocity_buffer, wheel_velocity_range[0],
@@ -392,6 +413,7 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
     LOG_ERR("Drive: Unable to write pwm pulse to Left");
     return 1;
   }
+
   if (pwm_motor_write(&(pwm_motor[1]),
                       LINEAR_INTERPOLATION(
                           *(velocity_buffer + wheels_per_side + 1),
@@ -400,6 +422,7 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
     LOG_ERR("Drive: Unable to write pwm pulse to Right");
     return 1;
   }
+
   return 0;
 }
 
@@ -467,6 +490,15 @@ void auto_drive_work_handler(struct k_work *auto_work_ptr) {
 void arm_channel_work_handler(struct k_work *work_ptr) {
   struct arm_arg *arm_info =
       CONTAINER_OF(work_ptr, struct arm_arg, channel_work_item);
+
+  /* Do not accept new arm movement commands while protection is tripped. */
+  if (power_guard_is_tripped()) {
+    for (size_t i = 0; i < ARRAY_SIZE(arm_info->dir); i++) {
+      arm_info->dir[i] = STOP_PULSE;
+    }
+    return;
+  }
+
   if (k_mutex_lock(&ch_writer_mutex, K_NO_WAIT) != 0) {
     return;
   }
@@ -522,7 +554,15 @@ void auto_arm_work_handler(struct k_work *auto_arm_work_ptr) {
 
 /* timer to write to stepper motors*/
 void stepper_timer_handler(struct k_timer *stepper_timer_ptr) {
-  for (int i = 0U; i < ARRAY_SIZE(stepper_motor); i++) {
+  ARG_UNUSED(stepper_timer_ptr);
+
+  if (power_guard_is_tripped()) {
+    for (size_t i = 0; i < ARRAY_SIZE(arm.dir); i++) {
+      arm.dir[i] = STOP_PULSE;
+    }
+  }
+
+  for (size_t i = 0U; i < ARRAY_SIZE(stepper_motor); i++) {
     arm.pos[i] = Stepper_motor_write(&stepper_motor[i], arm.dir[i], arm.pos[i]);
   }
 }
