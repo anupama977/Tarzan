@@ -11,43 +11,43 @@
 			pwms  = <&pwm2 2 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(1100)>;
 			max-pulse = <PWM_USEC(1900)>;
-			channel = <1>; 
+			channel = <1>;
 		};
 		cytron1_1: pwm_3 {
 			pwms  = <&pwm2 3 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(1100)>;
 			max-pulse = <PWM_USEC(1900)>;
-			channel = <11>; 
+			channel = <11>;
 		};
 		cytron1_2: pwm_4 {
 			pwms  = <&pwm2 4 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(1100)>;
 			max-pulse = <PWM_USEC(1900)>;
-			channel = <12>; 
+			channel = <12>;
 		};
 		cytron2_1: pwm_5 {
 			pwms  = <&pwm4 1 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(1100)>;
 			max-pulse = <PWM_USEC(1900)>;
-			channel = <6>; 
+			channel = <6>;
 		};
 		cytron2_2: pwm_6 {
 			pwms  = <&pwm4 2 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(1100)>;
 			max-pulse = <PWM_USEC(1900)>;
-			channel = <10>; 
+			channel = <10>;
 		};
 		servo_1: pwm_7 {
 			pwms  = <&pwm4 3 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(500)>;
 			max-pulse = <PWM_USEC(2500)>;
-			channel = <8>; 
+			channel = <8>;
 		};
 		servo_2: pwm_8 {
 			pwms  = <&pwm3 1 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
 			min-pulse = <PWM_USEC(500)>;
 			max-pulse = <PWM_USEC(2500)>;
-			channel = <9>; 
+			channel = <9>;
 		};
 		servo_3: pwm_9 {
 			pwms  = <&pwm3 2 PWM_MSEC(20) (PWM_POLARITY_NORMAL)>;
@@ -60,54 +60,53 @@
 			max-pulse = <PWM_USEC(2500)>;
 		};
 	};
-
-	steppermotors { 
-		compatible = "stepper-motors"; 
-		dm5422_tt: dm5422_tt { 
-			label = "Turn Table"; 
-			dir-gpios = <&gpioe 13 GPIO_ACTIVE_LOW>; 
+	steppermotors {
+		compatible = "stepper-motors";
+		dm5422_tt: dm5422_tt {
+			label = "Turn Table";
+			dir-gpios = <&gpioe 13 GPIO_ACTIVE_LOW>;
 			step-gpios = <&gpiof 11 GPIO_ACTIVE_LOW>;
-			channel = <7>; 
+			channel = <7>;
 		};
 		yako: yako {
-			label = "First Link"; 
-			dir-gpios = <&gpiob 7 GPIO_ACTIVE_LOW>;   
+			label = "First Link";
+			dir-gpios = <&gpiob 7 GPIO_ACTIVE_LOW>;
 			step-gpios = <&gpioc 0 GPIO_ACTIVE_LOW>;
-			channel = <3>; 
+			channel = <3>;
 		};
-		rhino: rhino { 
+		rhino: rhino {
 			label = "Second Link";
-			dir-gpios = <&gpiog 14 GPIO_ACTIVE_HIGH>; 
-			step-gpios = <&gpiob 1 GPIO_ACTIVE_LOW>; 
-			channel = <2>; 
+			dir-gpios = <&gpiog 14 GPIO_ACTIVE_HIGH>;
+			step-gpios = <&gpiob 1 GPIO_ACTIVE_LOW>;
+			channel = <2>;
 		};
-		dm5422_pr1: dm5422_pr1 { 
+		dm5422_pr1: dm5422_pr1 {
 			label = "Pitch Roll 1";
 			dir-gpios = <&gpioa 8 GPIO_ACTIVE_LOW>;
 			step-gpios = <&gpiog 12 GPIO_ACTIVE_LOW>;
-			channel = <4>; 
+			channel = <4>;
 		};
-		dm5422_pr2: dm5422_pr2 { 
+		dm5422_pr2: dm5422_pr2 {
 			label = "Pitch Roll 2";
 			dir-gpios = <&gpiog 9 GPIO_ACTIVE_LOW>;
 			step-gpios = <&gpiod 15 GPIO_ACTIVE_LOW>;
-			channel = <5>; 
+			channel = <5>;
 		};
 	};
-
 	aliases {
-			sbc-uart = &cdc_acm_uart0; 
-			telemetry-uart = &usart2;
-			sbus-uart = &usart6;
-     			gps-uart = &gnss;
-			sensors14-channel = &adc1;
-			sensors5-channel = &adc2;
-			bio-sensor1 = &ad12_15;
-			bio-sensor2 = &ad123_10;
-			bio-sensor3 = &ad12_10;
-			bio-sensor4 = &ad12_5;
-			bio-sensor5 = &adc3_6;
-			dth11-sensor = &digital_bio;
+		sbc-uart = &cdc_acm_uart0;
+		telemetry-uart = &usart2;
+		sbus-uart = &usart6;
+		gps-uart = &gnss;
+		power-guard-uart = &usart1;
+		sensors14-channel = &adc1;
+		sensors5-channel = &adc2;
+		bio-sensor1 = &ad12_15;
+		bio-sensor2 = &ad123_10;
+		bio-sensor3 = &ad12_10;
+		bio-sensor4 = &ad12_5;
+		bio-sensor5 = &adc3_6;
+		dth11-sensor = &digital_bio;
 	};
 
 	chosen {
@@ -116,9 +115,9 @@
 	};
 
 	/* DHT11 digital sensor.
-	 * NOTE: PF11 is already used by dm5422_tt's step-gpios above, so this
-	 * uses PF12 instead. Confirm PF12 is actually free on the PCB before
-	 * flashing and change the pin below if it isn't. */
+	 * PF11 is already used by dm5422_tt's step-gpios above.
+	 * Confirm PF12 is free on the PCB.
+	 */
 	digitals {
 		compatible = "gpio-keys";
 		digital_bio: digital_sensor {
@@ -127,21 +126,28 @@
 	};
 };
 
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	status = "okay";
+	current-speed = <115200>;
+};
+
 &usart6 {
 	pinctrl-0 = <&usart6_tx_pc6 &usart6_rx_pc7>;
-	pinctrl-names= "default";
+	pinctrl-names = "default";
 	status = "okay";
 	current-speed = <100000>;
 };
 
 &usart2 {
-        pinctrl-0 = <&usart2_tx_pd5 &usart2_rx_pd6>;
-        pinctrl-names= "default";
-        status = "okay";
-        current-speed = <57600>;
+	pinctrl-0 = <&usart2_tx_pd5 &usart2_rx_pd6>;
+	pinctrl-names = "default";
+	status = "okay";
+	current-speed = <57600>;
 };
 
-&usart3{
+&usart3 {
 	pinctrl-0 = <&usart3_tx_pb10 &usart3_rx_pb11>;
 	pinctrl-names = "default";
 	status = "okay";
@@ -184,7 +190,6 @@
 &timers3 {
 	status = "okay";
 	st,prescaler = <5599>;
-
 	pwm3: pwm {
 		status = "okay";
 		pinctrl-0 = <&tim3_ch1_pb4 &tim3_ch2_pb5>;
@@ -195,7 +200,6 @@
 &timers13 {
 	status = "okay";
 	st,prescaler = <5599>;
-
 	pwm13: pwm {
 		status = "okay";
 		pinctrl-0 = <&tim13_ch1_pa6>;
@@ -203,7 +207,7 @@
 	};
 };
 
-/* bio sensors: 4 channels on ADC1 (NO2, MQ2, MQ8, VOC) */
+/* Bio sensors: 4 channels on ADC1 (NO2, MQ2, MQ8, VOC). */
 &adc1 {
 	status = "okay";
 	#address-cells = <1>;
@@ -220,7 +224,6 @@
 		zephyr,resolution = <12>;
 		zephyr,vref-mv = <3300>;
 	};
-
 	ad123_10: channel@a {
 		reg = <10>;
 		status = "okay";
@@ -230,7 +233,6 @@
 		zephyr,resolution = <12>;
 		zephyr,vref-mv = <3300>;
 	};
-
 	ad12_10: channel@d {
 		reg = <13>;
 		status = "okay";
@@ -240,7 +242,6 @@
 		zephyr,resolution = <12>;
 		zephyr,vref-mv = <3300>;
 	};
-
 	ad12_5: channel@5 {
 		reg = <5>;
 		status = "okay";
@@ -252,7 +253,7 @@
 	};
 };
 
-/* bio sensors: 1 channel on ADC2 (SOIL) */
+/* Bio sensors: 1 channel on ADC2 (SOIL). */
 &adc2 {
 	status = "okay";
 	#address-cells = <1>;
