@@ -25,6 +25,7 @@
 #include <Tarzan/lib/sbus.h>
 #include "dth11.h"
 
+
 LOG_MODULE_REGISTER(Tarzan, CONFIG_TARZAN_LOG_LEVEL);
 
 #define STACK_SIZE 4096   // work_q thread stack size
@@ -250,6 +251,7 @@ void angles_cb(const struct device *dev, struct joint angles) {
   }
   k_work_submit_to_queue(&work_q, &arm.arm_tx_work_item);
 };
+*/
 
 /* gps work handler */
 void gps_work_handler(struct k_work *gps_work_item) {
@@ -384,6 +386,7 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
   if (buffer_len < wheels_per_side * 2) {
     return 1;
   }
+
   if (pwm_motor_write(
           &(pwm_motor[0]),
           LINEAR_INTERPOLATION(*velocity_buffer, wheel_velocity_range[0],
@@ -392,6 +395,7 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
     LOG_ERR("Drive: Unable to write pwm pulse to Left");
     return 1;
   }
+
   if (pwm_motor_write(&(pwm_motor[1]),
                       LINEAR_INTERPOLATION(
                           *(velocity_buffer + wheels_per_side + 1),
@@ -400,6 +404,7 @@ int velocity_callback(const float *velocity_buffer, int buffer_len,
     LOG_ERR("Drive: Unable to write pwm pulse to Right");
     return 1;
   }
+
   return 0;
 }
 
@@ -467,6 +472,7 @@ void auto_drive_work_handler(struct k_work *auto_work_ptr) {
 void arm_channel_work_handler(struct k_work *work_ptr) {
   struct arm_arg *arm_info =
       CONTAINER_OF(work_ptr, struct arm_arg, channel_work_item);
+
   if (k_mutex_lock(&ch_writer_mutex, K_NO_WAIT) != 0) {
     return;
   }
