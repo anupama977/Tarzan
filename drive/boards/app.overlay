@@ -98,7 +98,6 @@
 		telemetry-uart = &usart2;
 		sbus-uart = &usart6;
 		gps-uart = &gnss;
-		power-guard-uart = &usart1;
 		sensors14-channel = &adc1;
 		sensors5-channel = &adc2;
 		bio-sensor1 = &ad12_15;
@@ -126,12 +125,6 @@
 	};
 };
 
-&usart1 {
-	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
-	pinctrl-names = "default";
-	status = "okay";
-	current-speed = <115200>;
-};
 
 &usart6 {
 	pinctrl-0 = <&usart6_tx_pc6 &usart6_rx_pc7>;
